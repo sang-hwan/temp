@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "199891093357",
+    "project_id": "plantlife-dev-75d40",
+    "storage_bucket": "plantlife-dev-75d40.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:199891093357:android:c94d52c777912106783c64",
+        "android_client_info": {
+          "package_name": "com.kgy.plantlife"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "199891093357-58jdcjlo9j6p38vd0pabf8vo3n1fnkb0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kgy.plantlife",
+            "certificate_hash": "24b1cf9b33efbff3fc6452610fbde6623b84bb31"
+          }
+        },
+        {
+          "client_id": "199891093357-srvugk86stvcl2m879t86fk05ke5vggc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkh4UgusaZcioNMmDpVEK1qC0tYUt92lw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "199891093357-srvugk86stvcl2m879t86fk05ke5vggc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "199891093357-0acsa0tpftucgobba6rqktu6ntnm1i7u.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.kgy.plantlife"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

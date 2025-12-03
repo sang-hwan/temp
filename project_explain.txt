@@ -1,0 +1,60 @@
+plantlife/                                - Flutter 기반 멀티 플랫폼 앱 루트 디렉터리
+
+  .dart_tool/                             - Dart/Flutter 빌드 캐시 및 내부 설정
+  .git/                                   - Git 버전관리 데이터
+  .idea/                                  - IntelliJ / Android Studio 프로젝트 설정
+  .vscode/                                - VS Code 워크스페이스 설정
+
+  android/                                - Android 네이티브 프로젝트 루트
+    .gradle/                              - Gradle 캐시 / 래퍼용 내부 데이터
+    .kotlin/                              - Kotlin 관련 Gradle 플러그인/설정
+    app/                                  - 실제 Android 앱 모듈(소스·리소스가 위치)
+    build/                                - Android 빌드 결과물(빌드 아웃풋)
+    gradle/                               - Gradle 래퍼 스크립트 설정
+    .DS_Store                             - macOS Finder 메타파일
+    .gitignore                            - Android 폴더에서 Git 무시 규칙
+    build.gradle.kts                      - 상위(Android) 빌드 스크립트(Kotlin DSL)
+    gradle.properties                     - Gradle 빌드 옵션(메모리, JVM 옵션 등)
+    gradlew                               - *nix용 Gradle 래퍼 실행 파일
+    gradlew.bat                           - Windows용 Gradle 래퍼 실행 파일
+    local.properties                      - 로컬 SDK 경로 등 개인 환경 설정
+    plantlife_android.iml                 - IDE(Android Studio) 모듈 메타파일
+    plantlife-release-key.jks             - Android 릴리즈 서명용 키스토어
+    settings.gradle.kts                   - Gradle 서브모듈/프로젝트 구조 정의
+
+  assets/                                 - Flutter 공용 정적 리소스(이미지, 폰트 등)
+  build/                                  - Flutter 전체 빌드 아웃풋(임시 결과물)
+  functions/                              - Firebase Cloud Functions 백엔드 코드(서버리스)
+  ios/                                    - iOS 네이티브 프로젝트 루트
+    Flutter/                              - Flutter iOS 엔진/플러그인 설정 스크립트
+    Runner/                               - iOS 앱 타깃 소스 코드(Storyboard, Swift 등)
+    Runner.xcodeproj/                     - Xcode 프로젝트 파일(구조 정의)
+    Runner.xcworkspace/                   - CocoaPods 통합용 Xcode 워크스페이스
+    RunnerTests/                          - iOS 단위 테스트 타깃
+    .DS_Store                             - macOS Finder 메타파일
+    .gitignore                            - iOS 폴더 Git 무시 규칙
+    Podfile                               - CocoaPods 의존성 정의 파일
+
+  ios.bak/                                - iOS 프로젝트 백업본으로 보이는 폴더
+  lib/                                    - Flutter Dart 애플리케이션 소스 코드(화면, 로직 등)
+  linux/                                  - Flutter Linux 데스크톱 타깃 프로젝트
+  macos/                                  - Flutter macOS 데스크톱 타깃 프로젝트
+  test/                                   - Flutter 테스트 코드(Dart 단위 테스트)
+  web/                                    - Flutter Web 타깃 소스(웹 전용 설정/파일)
+  windows/                                - Flutter Windows 데스크톱 타깃 프로젝트
+
+  .DS_Store                               - 루트의 macOS Finder 메타파일
+  .firebaserc                             - Firebase 프로젝트/환경(alias) 설정
+  .flutter-plugins-dependencies           - 사용 중인 Flutter 플러그인 의존성 정보 캐시
+  .gitignore                              - 전체 프로젝트 Git 무시 규칙
+  .metadata                               - Flutter 프로젝트 메타 정보 파일
+  {                                       - 이름이 “{” 인 특이 폴더(용도는 내용 확인 필요)
+  analysis_options.yaml                   - Dart 분석기/린터 규칙 설정
+  firebase.json                           - Firebase Hosting/Functions 설정
+  plantlife.iml                           - IDE(예: IntelliJ) 프로젝트 메타파일
+  pubspec.lock                            - Flutter 패키지 버전 잠금 파일
+  pubspec.yaml                            - Flutter 패키지/의존성 및 프로젝트 설정
+  README.md                               - 프로젝트 개요/사용법 문서
+  run_log.txt                             - 앱 실행/배포 등 로그를 모아둔 텍스트로 추정
+  storage.rules                           - Firebase Storage 보안 규칙
+  web_entrypoint.dart                     - Flutter Web 빌드 시 사용되는 엔트리포인트 Dart 파일

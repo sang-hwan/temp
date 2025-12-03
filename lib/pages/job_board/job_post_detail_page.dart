@@ -1,0 +1,323 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'job_post_model.dart';
+import 'job_write_post_page.dart';
+
+/// ---------------------------------------------------------------------------
+/// 🎨 전역 색상 팔레트
+/// ---------------------------------------------------------------------------
+const Color kSystemBarColor = Color(0xFF1E2A45);
+const Color kAppBarColor = Color(0xFF3C486B);
+const Color kBodyBackground = Color(0xFFF0F0F0);
+const Color kSaveButtonColor = Color(0xFFF9D949);
+const Color kDeleteButtonColor = Color(0xFFF45050);
+
+/// 👷‍♂️ 잡 게시글 상세 페이지
+class PostDetailPage extends StatefulWidget {
+  final Post post;
+  const PostDetailPage({super.key, required this.post});
+
+  @override
+  State<PostDetailPage> createState() => _PostDetailPageState();
+}
+
+class _PostDetailPageState extends State<PostDetailPage> {
+  final TextEditingController _commentController = TextEditingController();
+  final _jobCol = FirebaseFirestore.instance.collection('jobs');
+
+  /// ✅ 댓글 Firestore 추가
+  Future<void> _addComment() async {
+    final text = _commentController.text.trim();
+    if (text.isEmpty) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final writerName = prefs.getString('userName') ?? '익명';
+    final writerImage = prefs.getString('userProfileImage') ?? '';
+    final writerEmail = prefs.getString('userEmail') ?? '';
+
+    final newComment = Comment(
+      content: text,
+      createdAt: DateTime.now(),
+      writerName: writerName,
+      writerImage: writerImage,
+      writerEmail: writerEmail,
+    );
+
+    await _jobCol.doc(widget.post.id).update({
+      'comments': FieldValue.arrayUnion([newComment.toJson()])
+    });
+
+    _commentController.clear();
+    if (mounted) setState(() {}); // 🔄 댓글 즉시 반영
+  }
+
+  /// ✅ 댓글 Firestore 삭제
+  Future<void> _deleteComment(Comment comment) async {
+    await _jobCol.doc(widget.post.id).update({
+      'comments': FieldValue.arrayRemove([comment.toJson()])
+    });
+    if (mounted) setState(() {});
+  }
+
+  /// ✅ 댓글 Firestore 수정 (copyWith로 통일)
+  Future<void> _editComment(Comment oldComment) async {
+    final controller = TextEditingController(text: oldComment.content);
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('댓글 수정'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(hintText: '댓글 내용 입력'),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kSaveButtonColor,
+              foregroundColor: Colors.black,
+            ),
+            onPressed: () {
+              final updated = controller.text.trim();
+              if (updated.isNotEmpty) Navigator.pop(context, updated);
+            },
+            child: const Text('저장'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (result != null && result.isNotEmpty) {
+      final updatedComment = oldComment.copyWith(
+        content: result,
+        createdAt: DateTime.now(),
+      );
+
+      await _jobCol.doc(widget.post.id).update({
+        'comments': FieldValue.arrayRemove([oldComment.toJson()])
+      });
+      await _jobCol.doc(widget.post.id).update({
+        'comments': FieldValue.arrayUnion([updatedComment.toJson()])
+      });
+      if (mounted) setState(() {});
+    }
+  }
+
+  /// ✅ 게시글 Firestore 삭제
+  Future<void> _deletePost() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('게시글 삭제'),
+        content: const Text('정말 삭제하시겠습니까?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kDeleteButtonColor,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      await _jobCol.doc(widget.post.id).delete();
+      if (mounted) Navigator.pop(context, null);
+    }
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kBodyBackground,
+      appBar: AppBar(
+        backgroundColor: kAppBarColor,
+        foregroundColor: Colors.white,
+        title: Text(widget.post.title),
+        elevation: 0,
+        actions: [
+          ElevatedButton(
+            onPressed: () async {
+              final editedPost = await Navigator.push<Post>(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WritePostPage(post: widget.post),
+                ),
+              );
+              if (editedPost != null) {
+                await _jobCol.doc(widget.post.id).update(editedPost.toJson());
+                if (mounted) {
+                  setState(() {
+                    widget.post.title = editedPost.title;
+                    widget.post.content = editedPost.content;
+                  });
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kSaveButtonColor,
+              foregroundColor: Colors.black,
+            ),
+            child: const Text('수정'),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: () => _deletePost(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kDeleteButtonColor,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('삭제'),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      body: StreamBuilder<DocumentSnapshot>(
+        stream: _jobCol.doc(widget.post.id).snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          // 🧱 Stream 데이터 null 방어 추가
+          if (snapshot.data == null || snapshot.data!.data() == null) {
+            Future.microtask(() {
+              if (mounted) Navigator.pop(context);
+            });
+            return const SizedBox();
+          }
+
+          final data = snapshot.data!.data() as Map<String, dynamic>;
+          final post = Post.fromJson(data, widget.post.id);
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(post.content,
+                            style: const TextStyle(fontSize: 16)),
+                        const SizedBox(height: 24),
+                        Text(
+                          '작성일: ${post.createdAt.year}-${post.createdAt.month.toString().padLeft(2, '0')}-${post.createdAt.day.toString().padLeft(2, '0')}',
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          '댓글 (${post.comments.length})',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        const SizedBox(height: 8),
+                        if (post.comments.isEmpty)
+                          const Text('댓글이 없습니다.',
+                              style: TextStyle(color: Colors.grey)),
+                        ...post.comments.map((comment) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 12,
+                                      backgroundImage: comment
+                                              .writerImage.isNotEmpty
+                                          ? NetworkImage(comment.writerImage)
+                                          : const AssetImage(
+                                                  'assets/default_profile.png')
+                                              as ImageProvider,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      comment.writerName,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    IconButton(
+                                      onPressed: () => _editComment(comment),
+                                      icon: const Icon(Icons.edit, size: 16),
+                                      color: kAppBarColor,
+                                    ),
+                                    IconButton(
+                                      onPressed: () => _deleteComment(comment),
+                                      icon: const Icon(Icons.delete, size: 16),
+                                      color: kDeleteButtonColor,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(comment.content,
+                                    style: const TextStyle(fontSize: 14)),
+                              ],
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 40),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 40,
+                          child: TextField(
+                            controller: _commentController,
+                            decoration: const InputDecoration(
+                              hintText: '댓글을 입력하세요',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: kSaveButtonColor,
+                          foregroundColor: Colors.black,
+                        ),
+                        onPressed: _addComment,
+                        child: const Text('등록'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
